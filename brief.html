@@ -359,7 +359,7 @@ const PRICE={cv:{'ไม่รับ':0,'ฟรี นำรูปมาเอ�
 const pick=(name,arr)=>arr.map(([v,src,hot])=>`<label class="opt">${hot?HOT:''}<input type="radio" name="${name}" value="${v}"><span class="top">${CLV}<span>${v}</span></span><img src="${src}" alt="" loading="lazy"></label>`).join('');
 
 $('#pk').innerHTML=['ชีทคิว','ชีทอื่นๆ','ชีทสำเร็จ'].map(p=>opt('pkg',p,p)).join('');
-$('#dev').innerHTML=['PC','iPad','Tablet','Phone'].map(d=>opt('dev',d,d,'checkbox')).join('');
+$('#dev').innerHTML=['คอม / โน้ตบุ๊ก (Windows, Mac)','iPad / แท็บเล็ต / มือถือ'].map(d=>opt('dev',d,d,'checkbox')).join('');
 $('#okr').innerHTML=opt('ok','อนุญาต','✓ อนุญาต')+opt('ok','ไม่อนุญาต','✕ ไม่อนุญาต');
 $('#fonts').innerHTML=FONTS.map(([th,en,f,hot])=>{const ff=`font-family:'${f}',Mali`;return`<label class="opt">${hot?HOT:''}<input type="radio" name="font" value="${E(th)}"><span class="top">${CLV}<span class="fn" style="${ff}">${th}</span></span><span class="fe" style="${ff}">${en}</span><span class="fs" style="${ff}">Cancel · กำลังทำ · 0123</span></label>`}).join('')+`<label class="opt oth"><input type="radio" name="font" value="อื่นๆ"><span class="top">${CLV}<span class="fn">อื่นๆ (มีฟอนต์ในใจ ส่งทางแชทได้เลย)</span></span></label>`;
 $('#swr').innerHTML=pick('sw',SW);$('#grr').innerHTML=pick('gr',GR);
