@@ -400,7 +400,7 @@ function go(i){i=Math.max(0,Math.min(pages.length-1,i));if(i>0&&!unlocked())retu
  if(busy)return;busy=true;const old=pages[cur];old.classList.remove('enter','l1','l2');old.style.setProperty('--ox',(i>cur?-40:40)+'px');const lv=Math.floor(Math.random()*3);if(lv)old.classList.add('l'+lv);old.classList.add('leave');
  setTimeout(()=>{jump(i);old.classList.remove('leave','l1','l2');busy=false},340)}
 ['touchstart','wheel'].forEach(ev=>tr.addEventListener(ev,stopAnim,{passive:true}));
-function setPage(i){if(i===cur)return;cur=i;ui();const p=pages[i];p.scrollTop=0;enter(p)}
+function setPage(i){if(i===cur)return;try{flush()}catch(_){}cur=i;ui();const p=pages[i];p.scrollTop=0;enter(p)}
 let entT;function enter(p){if(RM.matches)return;pages.forEach(x=>x.classList.remove('enter'));const i=pages.indexOf(p),st='s'+((i*3+1)%5);p.classList.remove('s0','s1','s2','s3','s4');p.classList.add(st);void p.offsetWidth;p.classList.add('enter');clearTimeout(entT);entT=setTimeout(()=>p.classList.remove('enter'),2600)}
 pages.forEach(p=>[...p.querySelector('.card').children].forEach((c,k)=>c.style.setProperty('--k',Math.min(k,12))));
 /* เปลี่ยนหน้าแบบซ้อนการ์ด: หน้าเก่าค้างอยู่ที่เดิม ย่อลงและจางไปด้านหลัง หน้าใหม่เลื่อนมาทับ */
@@ -453,7 +453,12 @@ function cols(flash){const n=S.cols.length;$('#cols').innerHTML=S.cols.map((c,i)
 ${c.t=='dd'?`<div class="ig"><input type="text" class="op" placeholder="พิมพ์ตัวเลือก" enterkeyhint="enter"><button class="addb opb" type="button" aria-label="เพิ่มตัวเลือก">+ เพิ่ม</button></div><div class="och">${c.o.map((o,k)=>`<span class="chip">${k+1}. ${E(o)}<button type="button" class="xo" data-k="${k}" aria-label="ลบตัวเลือก">×</button></span>`).join('')}</div>`:''}</div>`).join('')+`<button class="addc" id="addc" type="button">+ เพิ่มหัวข้อ</button>`;pv()}
 const ci=e=>+e.target.closest('.colc').dataset.i;
 function keep(fn){const c=$('#cols'),sl=c.scrollLeft;fn();c.scrollLeft=sl}
-function addOpt(inp){const i=+inp.closest('.colc').dataset.i,v=inp.value.trim();if(!v||S.cols[i].o.length>=50)return;S.cols[i].o.push(v);keep(cols);const n=$(`.colc[data-i="${i}"] .op`);n&&n.focus({preventScroll:true})}
+/* แยกข้อความที่พิมพ์รวดเดียว เช่น "เปิดรับ / ปิดรับ, ติดธุระ" ออกเป็นหลายตัวเลือก */
+const parts=v=>String(v||'').split(/\s*[\/,|\n]\s*/).map(s=>s.trim()).filter(Boolean);
+function addOpt(inp,focus=true){const i=+inp.closest('.colc').dataset.i,ps=parts(inp.value);if(!ps.length)return;ps.forEach(p=>{if(S.cols[i].o.length<50)S.cols[i].o.push(p)});keep(cols);if(focus){const n=$(`.colc[data-i="${i}"] .op`);n&&n.focus({preventScroll:true})}}
+/* เก็บข้อความที่ลูกค้าพิมพ์ค้างไว้แต่ยังไม่ได้กด + เพิ่ม/Enter ไม่ให้หาย */
+function flush(){const s=$('#stt');if(s.value.trim()){parts(s.value).forEach(p=>{if(SO.length<30)SO.push(p)});s.value='';rs()}
+ let ch=false;$$('.op').forEach(inp=>{const ps=parts(inp.value);if(!ps.length)return;const i=+inp.closest('.colc').dataset.i;ps.forEach(p=>{if(S.cols[i].o.length<50)S.cols[i].o.push(p)});ch=true});if(ch)keep(cols)}
 $('#cols').addEventListener('input',e=>{if(e.target.classList.contains('hh')){S.cols[ci(e)].h=e.target.value;pv()}});
 $('#cols').addEventListener('change',e=>{if(e.target.classList.contains('ty')){S.cols[ci(e)].t=e.target.value;keep(cols)}});
 $('#cols').addEventListener('keydown',e=>{if(e.target.classList.contains('op')&&(e.key=='Enter'||e.keyCode==13)&&!e.isComposing){e.preventDefault();addOpt(e.target)}});
@@ -474,7 +479,7 @@ $('#sn').addEventListener('input',pv);document.addEventListener('change',e=>{if(
 function qa(){const b=$('#qs');if(b.children.length>=5)return;const i=document.createElement('input');i.type='text';i.className='qq';i.maxLength=80;i.placeholder='แอบรอเธออยู่นะจ๊ะ 0 คิว (จำนวนคิวค้าง)';b.append(i);$('#qadd').hidden=b.children.length>=5;return i}
 qa();$('#qadd').onclick=()=>{const i=qa();i&&i.focus()};
 const SO=[];const rs=()=>{$('#stc').innerHTML=SO.map((o,k)=>`<span class="chip">${E(o)}<button type="button" class="xs" data-o="${k}" aria-label="ลบ">×</button></span>`).join('')};
-function addSt(){const i=$('#stt'),v=i.value.trim();if(v&&SO.length<30){SO.push(v);i.value='';rs()}i.focus({preventScroll:true})}
+function addSt(){const i=$('#stt');parts(i.value).forEach(p=>{if(SO.length<30)SO.push(p)});i.value='';rs();i.focus({preventScroll:true})}
 $('#stt').addEventListener('keydown',e=>{if((e.key=='Enter'||e.keyCode==13)&&!e.isComposing){e.preventDefault();addSt()}});$('#sta').onclick=addSt;
 $('#stc').onclick=e=>{const b=e.target.closest('.xs');if(b){SO.splice(+b.dataset.o,1);rs()}};
 
@@ -529,7 +534,7 @@ function sendData(d){
  if(!APPS_URL)return Promise.resolve(null);
  return fetch(APPS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).then(()=>true,()=>false)}
 let D=null,SENT=false;
-$('#send').onclick=()=>{$$('.bad').forEach(x=>x.classList.remove('bad'));const bad=V();
+$('#send').onclick=()=>{flush();$$('.bad').forEach(x=>x.classList.remove('bad'));const bad=V();
  if(bad){const[p,el,msg]=bad;toast(msg);go(p);setTimeout(()=>{el.classList.add('bad');el.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});if(el.tagName=='INPUT')el.focus({preventScroll:true})},p==cur?0:700);return}
  D=data();D.summary=summary(D);$('#rvt').textContent=D.summary;$('#rv').hidden=false;$('#rv').scrollTop=0};
 $('#back').onclick=()=>{$('#rv').hidden=true;go(1)};
